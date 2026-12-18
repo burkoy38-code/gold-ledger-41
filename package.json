@@ -1,0 +1,16 @@
+{
+  "name": "goldpro-ultimate-android",
+  "version": "26.1.0",
+  "private": true,
+  "description": "GoldPro Ultimate Android wrapper",
+  "scripts": {
+    "prepare:web": "node -e \"require('fs').mkdirSync('www',{recursive:true});require('fs').writeFileSync('www/index.html','<!doctype html><html><head><meta charset=\\\"utf-8\\\"><meta name=\\\"viewport\\\" content=\\\"width=device-width,initial-scale=1\\\"><title>GoldPro</title></head><body>Loading GoldPro…</body></html>')\""
+  },
+  "dependencies": {
+    "@capacitor/android": "6.2.1",
+    "@capacitor/core": "6.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.2.1"
+  }
+}
