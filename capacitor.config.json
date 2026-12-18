@@ -1,0 +1,15 @@
+{
+  "appId": "com.jaiz.goldpro",
+  "appName": "GoldPro",
+  "webDir": "www",
+  "server": {
+    "url": "https://incomparable-cheesecake-b4dc97.netlify.app",
+    "cleartext": false,
+    "allowNavigation": [
+      "incomparable-cheesecake-b4dc97.netlify.app"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
