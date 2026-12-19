@@ -4,7 +4,7 @@
   "private": true,
   "description": "GoldPro Ultimate Android application",
   "scripts": {
-    "prepare:web": "node -e \"const fs=require('fs');const path=require('path');fs.mkdirSync('www',{recursive:true});for(const f of ['index.html','manifest.webmanifest','sw.js','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','goldpro-db.js']){if(fs.existsSync(f))fs.copyFileSync(f,path.join('www',f));}if(!fs.existsSync('www/index.html'))throw new Error('GoldPro index.html missing');console.log('Bundled GoldPro web app assets into www')\""
+    "prepare:web": "node -e \"const fs=require('fs');const path=require('path');fs.mkdirSync('www',{recursive:true});for(const f of ['index.html','manifest.webmanifest','sw.js','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','goldpro-db.js','goldpro-identity.js']){if(fs.existsSync(f))fs.copyFileSync(f,path.join('www',f));}if(!fs.existsSync('www/index.html'))throw new Error('GoldPro index.html missing');console.log('Bundled GoldPro web app assets into www')\""
   },
   "dependencies": {
     "@capacitor/android": "6.2.1",
