@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'goldpro-db.js'
       - 'manifest.webmanifest'
       - 'sw.js'
       - 'package.json'
