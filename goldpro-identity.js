@@ -94,6 +94,7 @@
    try{localStorage.setItem(DATA_KEY,before.raw);}catch(restoreError){throw new Error('تعذر الترحيل وتعذر إعادة كتابة النسخة الأصلية تلقائيًا. النسخة الأصلية المحفوظة في IndexedDB لم تُحذف. '+error.message);}
    throw new Error('أُلغي الترحيل وأُعيدت البيانات الأصلية: '+error.message);
   }
+  localStorage.setItem('goldpro_identity_last_backup',backupId);
   return {status:'migrated',deviceId,backupId,total:counts.records.length,added,repaired,duplicatesDetected:duplicates,migratedAt};
  }
  async function downloadBackup(){
@@ -101,7 +102,8 @@
   const all=await new Promise((resolve,reject)=>{const tx=d.transaction(STORE,'readonly'),req=tx.objectStore(STORE).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);});
   if(!all.length)throw new Error('لا توجد نسخة احتياطية محفوظة بعد');
   all.sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
-  const item=all[0],blob=new Blob([item.raw],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  const wanted=localStorage.getItem('goldpro_identity_last_backup');
+  const item=all.find(x=>x.id===wanted)||all[0],blob=new Blob([item.raw],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='GoldPro-before-UUID-'+item.createdAt.slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
   return {backupId:item.id,sha256:item.sha256};
  }
@@ -111,12 +113,13 @@
   panel.innerHTML='<h3>الهوية العالمية للسجلات — المرحلة الثانية</h3><div class="notice">إضافة UUID مستقل لكل سجل مع الاحتفاظ بالمعرف القديم ورقم السند. تُحفظ نسخة أصلية موثقة في IndexedDB قبل أي تعديل. لا يجري هذا الإجراء أي تسوية أو تغيير في الأوزان أو الأجور أو الأرصدة.</div><div id="gpIdentityStatus" class="small" style="margin:12px 0">جارٍ فحص السجلات…</div><div class="actions"><button class="btn" type="button" id="gpIdentityPreview">فحص فقط دون تعديل</button><button class="btn gold" type="button" id="gpIdentityRun">تنفيذ ترحيل UUID بعد النسخ الاحتياطي</button><button class="btn green" type="button" id="gpIdentityBackup" disabled>تنزيل آخر نسخة احتياطية</button></div>';
   section.appendChild(panel);
   const status=panel.querySelector('#gpIdentityStatus');
+  panel.querySelector('#gpIdentityBackup').disabled=!localStorage.getItem('goldpro_identity_last_backup');
   const show=async()=>{try{const p=preview();status.textContent='السجلات المكتشفة: '+p.total+' — تحتاج UUID: '+p.missing+' — معرفات مكررة: '+p.duplicates+' — حالة الترحيل: '+(p.alreadyMigrated?'منفذ سابقًا':'لم ينفذ')+' — هوية الجهاز: '+p.deviceId; }catch(e){status.textContent='تعذر الفحص: '+e.message;}};
   panel.querySelector('#gpIdentityPreview').onclick=show;
   panel.querySelector('#gpIdentityRun').onclick=async()=>{
    if(!confirm('سيتم أولًا حفظ نسخة أصلية والتحقق منها، ثم إضافة globalId فقط. لن تتغير أرقام السندات أو القيود أو الأرصدة. هل تريد المتابعة؟'))return;
    const btn=panel.querySelector('#gpIdentityRun');btn.disabled=true;status.textContent='جارٍ حفظ النسخة الأصلية والتحقق منها ثم ترحيل المعرفات…';
-   try{const r=await run();status.textContent=r.status==='migrated'?'نجح الترحيل: '+r.added+' معرفًا جديدًا، '+r.repaired+' معرفًا مكررًا أُصلح. عدد السجلات: '+r.total+' — نسخة الأمان: '+r.backupId+' — هوية الجهاز: '+r.deviceId:'لا حاجة للترحيل؛ الهوية العالمية موجودة بالفعل.';panel.querySelector('#gpIdentityBackup').disabled=false;alert('انتهت عملية المرحلة الثانية. راجع نتيجة الترحيل والنسخة الاحتياطية.');}
+   try{const r=await run();status.textContent=r.status==='migrated'?'نجح الترحيل: '+r.added+' معرفًا جديدًا، '+r.repaired+' معرفًا مكررًا أُصلح. عدد السجلات: '+r.total+' — نسخة الأمان: '+r.backupId+' — هوية الجهاز: '+r.deviceId:'لا حاجة للترحيل؛ الهوية العالمية موجودة بالفعل.';panel.querySelector('#gpIdentityBackup').disabled=false;alert('انتهت عملية المرحلة الثانية. سيتم إعادة تحميل GoldPro لقراءة المعرفات الجديدة بأمان.');setTimeout(()=>location.reload(),500);}
    catch(e){status.textContent='لم يكتمل الترحيل: '+e.message;alert('توقف الترحيل حفاظًا على البيانات: '+e.message);}
    finally{btn.disabled=false;await show();}
   };
