@@ -7,6 +7,7 @@
  const DB_NAME='GoldProIdentityDB', DB_VERSION=1, STORE='backups';
  const ROOT_ARRAYS=['items','sales','purchases','partners','dist','cash','journal','stocktakes','users','audit','docs','periods','accounts','employees','reviews','expenses','withdrawals','settlements'];
  const OPENING_ARRAYS=['gold','debts','movements'];
+ const isUuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
  const uuid=()=>{
   if(crypto&&typeof crypto.randomUUID==='function')return crypto.randomUUID();
   if(crypto&&typeof crypto.getRandomValues==='function'){
@@ -66,7 +67,7 @@
   return {records,duplicates};
  }
  function preview(){
-  const {data}=parse(),c=collect(data),missing=c.records.filter(x=>!x.obj.globalId).length;
+  const {data}=parse(),c=collect(data),missing=c.records.filter(x=>!isUuid(x.obj.globalId)).length;
   const deviceId=localStorage.getItem(DEVICE_KEY)||'سيُنشأ عند التنفيذ';
   return {total:c.records.length,missing,duplicates:c.duplicates.length,deviceId,alreadyMigrated:data._identity?.schemaVersion>=2};
  }
@@ -79,7 +80,7 @@
   await putBackup(backup);
   const used=new Set(),duplicates=counts.duplicates.length;let added=0,repaired=0;
   counts.records.forEach(({obj})=>{
-   if(!obj.globalId){obj.globalId=uuid();added++;}
+   if(!isUuid(obj.globalId)){obj.globalId=uuid();if(obj.globalId)added++;}
    else if(used.has(obj.globalId)){obj.globalId=uuid();repaired++;}
    used.add(obj.globalId);
   });
